@@ -1,0 +1,59 @@
+name: F-Droid-Quelle veröffentlichen
+
+# Läuft bei neuer Version (versionCode in app/build.gradle.kts) oder per Knopf "Run workflow".
+on:
+  push:
+    branches: [main]
+    paths: [app/build.gradle.kts, "fdroid/**", .github/workflows/fdroid.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  veroeffentlichen:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - id: pages
+        uses: actions/configure-pages@v6
+      - name: Werkzeuge installieren
+        run: pip install --quiet fdroidserver==2.4.6 qrcode pillow
+      - name: Tests
+        run: ./gradlew --console=plain testDebugUnitTest
+      - name: Schlüssel bereitlegen
+        env:
+          ANDROID_SIGNING: ${{ secrets.ANDROID_SIGNING }}
+        run: |
+          if [ -z "$ANDROID_SIGNING" ]; then echo "::error::Das Secret ANDROID_SIGNING fehlt, siehe README."; exit 1; fi
+          mkdir -m 700 ../ard-sounds-android-schluessel
+          printf '%s' "$ANDROID_SIGNING" | base64 -d | tar -xz -C ../ard-sounds-android-schluessel
+      - name: App bauen und signieren
+        run: ./gradlew --console=plain assembleRelease
+      - name: F-Droid-Quelle bauen
+        env:
+          PAGES_URL: ${{ steps.pages.outputs.base_url }}
+        run: |
+          export PATH="$ANDROID_HOME/build-tools/36.0.0:$PATH"
+          python fdroid/make_repo.py app/build/outputs/apk/release/app-release.apk "$PAGES_URL" ausgabe
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: ausgabe
+      - id: deployment
+        uses: actions/deploy-pages@v5

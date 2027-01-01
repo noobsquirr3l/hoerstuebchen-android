@@ -1,0 +1,1 @@
+* Spulleiste: ziehen oder antippen, um vor- und zurückzuspulen, auch nach „Stopp“

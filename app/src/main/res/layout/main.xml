@@ -1,0 +1,216 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:id="@+id/tab_bar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:baselineAligned="false"
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/discover"
+            style="@style/Tab"
+            android:text="@string/discover" />
+
+        <Button
+            android:id="@+id/favourites"
+            style="@style/Tab"
+            android:text="@string/favourites" />
+
+        <Button
+            android:id="@+id/playlists"
+            style="@style/Tab"
+            android:text="@string/playlists" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/search_bar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:baselineAligned="false"
+        android:orientation="horizontal"
+        android:padding="8dp">
+
+        <EditText
+            android:id="@+id/search_text"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:hint="@string/search_hint"
+            android:imeOptions="actionSearch"
+            android:saveEnabled="false"
+            android:inputType="text"
+            android:minHeight="56dp"
+            android:textSize="20sp" />
+
+        <Button
+            android:id="@+id/search"
+            style="@style/BigButton"
+            android:layout_width="wrap_content"
+            android:layout_height="60dp"
+            android:autoSizeTextType="none"
+            android:backgroundTint="@color/button"
+            android:minHeight="56dp"
+            android:text="@string/search"
+            android:textSize="18sp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/show_bar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="8dp"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:baselineAligned="false"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/back"
+                style="@style/HeadButton"
+                android:text="@string/back" />
+
+            <Button
+                android:id="@+id/favourite"
+                style="@style/HeadButton" />
+
+            <Button
+                android:id="@+id/more"
+                style="@style/HeadButton"
+                android:text="@string/more" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:baselineAligned="false"
+            android:orientation="horizontal"
+            android:padding="4dp">
+
+            <ImageView
+                android:id="@+id/show_cover"
+                android:layout_width="80dp"
+                android:layout_height="80dp"
+                android:importantForAccessibility="no" />
+
+            <TextView
+                android:id="@+id/show_title"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:layout_weight="1"
+                android:accessibilityHeading="true"
+                android:ellipsize="end"
+                android:maxLines="3"
+                android:textColor="@color/ink"
+                android:textSize="22sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/message"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:accessibilityLiveRegion="polite"
+        android:padding="16dp"
+        android:textColor="@color/ink"
+        android:textSize="20sp" />
+
+    <Button
+        android:id="@+id/retry"
+        style="@style/BigButton"
+        android:layout_width="match_parent"
+        android:layout_height="68dp"
+        android:layout_marginHorizontal="12dp"
+        android:backgroundTint="@color/button"
+        android:text="@string/retry"
+        android:visibility="gone" />
+
+    <ListView
+        android:id="@+id/list"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+    <LinearLayout
+        android:id="@+id/player_bar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/panel"
+        android:orientation="vertical"
+        android:padding="8dp">
+
+        <TextView
+            android:id="@+id/now_playing"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="2"
+            android:paddingHorizontal="6dp"
+            android:textColor="@color/ink"
+            android:textSize="18sp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="6dp">
+
+            <TextView
+                android:id="@+id/time_now"
+                style="@style/Time" />
+
+            <SeekBar
+                android:id="@+id/seek_bar"
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:layout_weight="1"
+                android:contentDescription="@string/seek"
+                android:progressTint="@color/accent_text"
+                android:thumbTint="@color/accent_text" />
+
+            <TextView
+                android:id="@+id/time_total"
+                style="@style/Time"
+                android:gravity="end" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:baselineAligned="false"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/play"
+                style="@style/BigButton"
+                android:layout_width="0dp"
+                android:layout_height="76dp"
+                android:layout_weight="1"
+                android:backgroundTint="@color/button"
+                android:text="@string/play" />
+
+            <Button
+                android:id="@+id/stop"
+                style="@style/BigButton"
+                android:layout_width="0dp"
+                android:layout_height="76dp"
+                android:layout_weight="1"
+                android:backgroundTint="@color/button_stop"
+                android:text="@string/stop" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

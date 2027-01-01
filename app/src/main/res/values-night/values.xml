@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="page">#121316</color>
+    <color name="ink">#ECECEC</color>
+    <color name="ink_soft">#B9BCC2</color>
+    <color name="panel">#23262C</color>
+    <color name="playing">#1F3557</color>
+    <color name="accent_text">#A9C7FF</color>
+    <color name="button">#2B5FB8</color>
+    <color name="button_quiet">#50545C</color>
+    <color name="button_stop">#B02A2A</color>
+    <bool name="light">false</bool>
+    <style name="BaseTheme" parent="android:Theme.Material.NoActionBar" />
+</resources>

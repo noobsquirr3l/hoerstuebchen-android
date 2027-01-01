@@ -1,0 +1,11 @@
+Podcasts aus ARD Sounds hören, mit großer Schrift und großen Knöpfen.
+
+* Podcast antippen, Folge antippen, fertig: Danach läuft automatisch die nächste.
+* „Stopp“ merkt sich die Stelle, „Abspielen“ macht dort weiter.
+* Mehrteiler laufen in der richtigen Reihenfolge.
+* Empfehlungen, Suche, Favoriten und eigene Playlists.
+* Folgen im WLAN herunterladen und ohne Internet hören.
+* Hell oder dunkel, wie im System eingestellt.
+* Läuft mit ausgeschaltetem Bildschirm weiter und pausiert bei Anrufen.
+
+Kein Konto, keine Werbung. Kein Angebot der ARD und nicht mit ihr verbunden.

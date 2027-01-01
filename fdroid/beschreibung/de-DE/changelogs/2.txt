@@ -1,0 +1,4 @@
+* Hell oder dunkel, wie im System eingestellt, ab Android 12 auch in dessen Farben
+* Folgen herunterladen und ohne Internet hören
+* Eigene Playlists
+* Favoriten haben eine eigene Seite
