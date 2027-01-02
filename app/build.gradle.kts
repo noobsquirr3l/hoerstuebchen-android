@@ -15,8 +15,8 @@ android {
         applicationId = "io.github.noobsquirr3l.hoerstuebchen"
         minSdk = 26
         targetSdk = 36
-        versionCode = 3        // für jede neue Fassung erhöhen, sonst lehnt das Handy sie ab
-        versionName = "1.2"
+        versionCode = 4        // für jede neue Fassung erhöhen, sonst lehnt das Handy sie ab
+        versionName = "1.3"
     }
     if (signingFile.exists()) {
         val details = Properties().apply { signingFile.inputStream().use { load(it) } }

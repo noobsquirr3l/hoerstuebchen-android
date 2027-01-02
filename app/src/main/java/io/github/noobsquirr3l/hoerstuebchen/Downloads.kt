@@ -4,6 +4,7 @@ import android.app.Notification
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.net.ConnectivityManager
 import android.net.Uri
 import androidx.annotation.OptIn
 import androidx.media3.common.util.UnstableApi
@@ -42,7 +43,7 @@ object Downloads {
         val cache = SimpleCache(File(app.noBackupFilesDir, "folgen"), NoOpCacheEvictor(), database)
         val created = DownloadManager(app, database, cache, network, Executors.newFixedThreadPool(2))
         created.maxParallelDownloads = 2
-        created.requirements = Requirements(Requirements.NETWORK_UNMETERED)      // nur im WLAN
+        applyNetworkChoice(created, Store(app).anyNetwork)
         created.addListener(object : DownloadManager.Listener {
             override fun onDownloadChanged(manager: DownloadManager, download: Download, error: Exception?) {
                 known[download.request.id] = download
@@ -51,12 +52,42 @@ object Downloads {
             override fun onDownloadRemoved(manager: DownloadManager, download: Download) {
                 known.remove(download.request.id)
             }
+
+            // Die Erlaubnis gilt nur, bis alles geladen ist. Danach wird neu gefragt.
+            override fun onIdle(manager: DownloadManager) {
+                if (Store(app).anyNetwork && known.values.none(::isUnfinished)) allowAnyNetwork(app, false)
+            }
         })
         created.downloadIndex.getDownloads().use { while (it.moveToNext()) known[it.download.request.id] = it.download }
         storage = cache
         manager = created
         created
     }
+
+    private val freeWifi = Requirements(Requirements.NETWORK_UNMETERED)
+
+    /**
+     * Mit Erlaubnis wird gar nichts geprüft, auch nicht, ob Android das Internet bestätigt hat: Eine Firewall kann
+     * genau diese Prüfung stören. Dafür gibt es mehr Versuche, damit ein kurzes Funkloch nicht gleich alles abbricht.
+     */
+    private fun applyNetworkChoice(manager: DownloadManager, anyNetwork: Boolean) {
+        manager.requirements = if (anyNetwork) Requirements(0) else freeWifi
+        manager.minRetryCount = if (anyNetwork) 20 else DownloadManager.DEFAULT_MIN_RETRY_COUNT
+    }
+
+    /** Gilt für alle offenen Downloads, auch für die, die schon warten. */
+    fun allowAnyNetwork(context: Context, allowed: Boolean) {
+        Store(context).anyNetwork = allowed
+        applyNetworkChoice(manager(context), allowed)
+    }
+
+    /** Es gibt ein Netz, aber Android hält es nicht für kostenloses WLAN. Das kann auch falsch erkannt sein. */
+    fun shouldAsk(context: Context) = !freeWifi.checkRequirements(context) &&
+        context.getSystemService(ConnectivityManager::class.java).activeNetwork != null
+
+    fun isWaitingForWifi(context: Context, id: String) = isUnfinished(id) && manager(context).notMetRequirements != 0
+
+    fun unfinished(context: Context) = episodes(context).filter { isUnfinished(it.id) }
 
     /** Setzt nach einem Neustart fort, was noch nicht fertig war. */
     fun resume(context: Context) {

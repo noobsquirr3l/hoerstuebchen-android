@@ -3,6 +3,9 @@ package io.github.noobsquirr3l.hoerstuebchen
 import android.app.AlertDialog
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
+import android.net.NetworkInfo
 import android.os.Looper
 import android.view.View
 import android.view.ViewGroup
@@ -29,6 +32,8 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowAlertDialog
+import org.robolectric.shadows.ShadowNetworkCapabilities
+import org.robolectric.shadows.ShadowNetworkInfo
 
 /** Bedient die echte Oberfläche ohne Handy; die Antworten der ARD sind nachgestellt. */
 @RunWith(RobolectricTestRunner::class)
@@ -123,6 +128,10 @@ class ScreenTest {
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
         settle(this)
     }
+    private fun MainActivity.waitForWifi() {
+        (ShadowAlertDialog.getLatestDialog() as AlertDialog).getButton(AlertDialog.BUTTON_NEGATIVE).performClick()
+        settle(this)
+    }
     private fun find(view: View): EditText? = view as? EditText
         ?: (view as? ViewGroup)?.let { group -> (0 until group.childCount).firstNotNullOfOrNull { find(group.getChildAt(it)) } }
     private fun MainActivity.episodeMenu(row: Int) {
@@ -201,11 +210,14 @@ class ScreenTest {
         app.tap(1)
         app.episodeMenu(1)
         app.choose("Herunterladen")
-        settle(app)
-        assertTrue(Downloads.isKnown("1-2"))
+        assertFalse("Vor der Antwort darf nichts laden", Downloads.isKnown("1-2"))
+        app.waitForWifi()
+        assertTrue(Downloads.isWaitingForWifi(app, "1-2"))
+        assertEquals("Wartet auf WLAN", Downloads.describe(app, "1-2"))
         app.press(R.id.more)
         app.choose("Alle herunterladen")
         app.answer()
+        app.waitForWifi()
         assertEquals(3, Downloads.episodes(app).size)
         app.press(R.id.back)
         app.press(R.id.playlists)
@@ -215,6 +227,42 @@ class ScreenTest {
         app.choose("Laden anhalten")
         settle(app)
         assertEquals(0, Downloads.episodes(app).size)
+    }
+
+    @Test fun waitingDownloadCanUseMobileNetworkUntilAllIsDone() {
+        val app = start()
+        app.tap(1)
+        app.episodeMenu(1)
+        app.choose("Herunterladen")
+        app.waitForWifi()
+        app.episodeMenu(1)
+        app.choose("Nicht auf WLAN warten")
+        val question = shadowOf(ShadowAlertDialog.getLatestDialog() as AlertDialog)
+        assertEquals("Über Handynetz / LTE herunterladen?", question.title)
+        assertTrue("${question.message}", "1 Folge, etwa 30 MB" in question.message)
+        app.answer()
+        assertFalse(Downloads.isWaitingForWifi(app, "1-2"))
+        assertEquals(0, Downloads.manager(app).requirements.requirements)
+        Downloads.close()       // wie nach einem Neustart der App
+        assertEquals(0, Downloads.manager(app).requirements.requirements)
+        Downloads.remove(app, listOf("1-2"))
+        settle(app)
+        assertFalse("Die Erlaubnis muss enden, wenn nichts mehr offen ist", Store(app).anyNetwork)
+        assertTrue(Downloads.manager(app).requirements.isUnmeteredNetworkRequired)
+    }
+
+    @Test fun freeWifiNeedsNoQuestion() {
+        val app = start()
+        val connections = app.getSystemService(ConnectivityManager::class.java)
+        shadowOf(connections).setActiveNetworkInfo(ShadowNetworkInfo.newInstance(
+            NetworkInfo.DetailedState.CONNECTED, ConnectivityManager.TYPE_WIFI, 0, true, NetworkInfo.State.CONNECTED))
+        val abilities = ShadowNetworkCapabilities.newInstance()
+        shadowOf(abilities).addCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+        shadowOf(connections).setNetworkCapabilities(connections.activeNetwork, abilities)
+        assertFalse(Downloads.shouldAsk(app))
+        // Kostenlos, aber Android hat das Internet nicht bestätigt, etwa wegen einer Firewall.
+        shadowOf(connections).setNetworkCapabilities(connections.activeNetwork, ShadowNetworkCapabilities.newInstance())
+        assertTrue(Downloads.shouldAsk(app))
     }
 
     @Test fun heardDownloadIsDeletedUnlessInPlaylist() {

@@ -388,6 +388,9 @@ class MainActivity : ComponentActivity() {
         val unfinished = episodes.filter { Downloads.isUnfinished(it.id) }
         val finished = episodes.filter { Downloads.isFinished(it.id) }
         if (missing.isNotEmpty()) choices += "Alle herunterladen" to { downloadAll(missing) }
+        if (unfinished.any { Downloads.isWaitingForWifi(this, it.id) }) {
+            choices += "Nicht auf WLAN warten" to { download(emptyList()) }
+        }
         if (unfinished.isNotEmpty()) choices += "Laden anhalten" to { removeDownloads(unfinished) }
         if (finished.isNotEmpty()) choices += "Downloads löschen" to {
             confirm("${countOf(finished.size)} vom Handy löschen?", "Löschen") { removeDownloads(finished) }
@@ -411,6 +414,9 @@ class MainActivity : ComponentActivity() {
 
     private fun showEpisodeMenu(episode: Episode) {
         val choices = mutableListOf<Pair<String, () -> Unit>>()
+        if (Downloads.isWaitingForWifi(this, episode.id)) {
+            choices += "Nicht auf WLAN warten" to { download(emptyList()) }
+        }
         choices += when {
             Downloads.isFinished(episode.id) -> "Download löschen" to { removeDownloads(listOf(episode)) }
             Downloads.isUnfinished(episode.id) -> "Laden anhalten" to { removeDownloads(listOf(episode)) }
@@ -459,22 +465,47 @@ class MainActivity : ComponentActivity() {
 
     private fun countOf(number: Int) = if (number == 1) "1 Folge" else "$number Folgen"
 
+    private fun sizeOf(episodes: List<Episode>): String {
+        val megabytes = episodes.sumOf { it.minutes }.coerceAtLeast(1)      // ARD-Folgen brauchen etwa 1 MB je Minute
+        return if (megabytes < 1000) "$megabytes MB" else String.format(Locale.GERMANY, "%.1f GB", megabytes / 1000f)
+    }
+
     private fun downloadAll(missing: List<Episode>) {
-        val megabytes = missing.sumOf { it.minutes }.coerceAtLeast(1)       // ARD-Folgen brauchen etwa 1 MB je Minute
-        val size = if (megabytes < 1000) "$megabytes MB" else String.format(Locale.GERMANY, "%.1f GB", megabytes / 1000f)
-        confirm("${countOf(missing.size)} herunterladen? Das braucht etwa $size Platz.", "Herunterladen") {
+        confirm("${countOf(missing.size)} herunterladen? Das braucht etwa ${sizeOf(missing)} Platz.", "Herunterladen") {
             download(missing)
         }
     }
 
+    /** Lädt diese Folgen und alles, was noch wartet. Ohne kostenloses WLAN entscheidet die Nutzerin. */
     private fun download(wanted: List<Episode>) {
         val needed = wanted.sumOf { it.minutes.toLong() } * 1_000_000 + 200_000_000
         if (noBackupFilesDir.usableSpace < needed) {
             toast("Auf dem Handy ist nicht genug Platz frei.")
             return
         }
+        if (!Downloads.shouldAsk(this)) {
+            startDownload(wanted)
+            return
+        }
+        // Die Erlaubnis gilt auch für schon Wartendes, also zählt es hier mit.
+        val all = (Downloads.unfinished(this) + wanted).distinctBy { it.id }
+        AlertDialog.Builder(this).setTitle("Über Handynetz / LTE herunterladen?")
+            .setMessage("Kein kostenloses WLAN erkannt. Falls das nicht stimmt, kannst du trotzdem laden.\n\n" +
+                "Insgesamt ${countOf(all.size)}, etwa ${sizeOf(all)}.")
+            .setPositiveButton("Jetzt laden") { _, _ ->
+                Downloads.allowAnyNetwork(this, true)
+                startDownload(wanted)
+            }
+            .setNegativeButton("Auf WLAN warten") { _, _ ->
+                Downloads.allowAnyNetwork(this, false)
+                startDownload(wanted)
+            }.show()
+    }
+
+    private fun startDownload(wanted: List<Episode>) {
         Downloads.add(this, wanted)
-        toast("Wird im WLAN heruntergeladen. Zu finden unter „Playlists“.")
+        val start = if (store.anyNetwork) "Wird heruntergeladen." else "Wird im WLAN heruntergeladen."
+        toast("$start Zu finden unter „Playlists“.")
         rows.notifyDataSetChanged()
     }
 

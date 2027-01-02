@@ -1,0 +1,3 @@
+Folgen lassen sich jetzt auch ohne WLAN herunterladen. Erkennt das Handy kein kostenloses WLAN, fragt die App: „Über Handynetz / LTE herunterladen?“ Das hilft auch, wenn das Handy ein WLAN falsch einschätzt.
+
+Wartet eine Folge schon auf WLAN: auf die drei Punkte tippen, dann „Nicht auf WLAN warten“.

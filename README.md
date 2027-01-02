@@ -31,7 +31,9 @@ wandern nicht mit.
 - **Playlists:** bei einer Folge auf die drei Punkte tippen, dann „Zu Playlist hinzufügen“. In der Playlist lassen sich
   Folgen darüber verschieben und entfernen; „Mehr“ benennt sie um oder löscht sie.
 - **Herunterladen:** einzelne Folgen über die drei Punkte, ganze Podcasts oder Playlists über „Mehr“ → „Alle
-  herunterladen“. Geladen wird nur im WLAN, auch bei geschlossener App. Alles Geladene steht unter „Playlists“ →
+  herunterladen“. Im kostenlosen WLAN geht es sofort los, auch bei geschlossener App. Sonst fragt die App „Über
+  Handynetz / LTE herunterladen?“. „Jetzt laden“ gilt für alle offenen Downloads, bis sie fertig sind. Das hilft auch,
+  wenn Android ein WLAN falsch einschätzt. Was schon wartet: drei Punkte → „Nicht auf WLAN warten“. Alles Geladene steht unter „Playlists“ →
   „Heruntergeladene Folgen“ und läuft ohne Internet. **Zu Ende gehörte Downloads werden gelöscht**, außer sie stehen in
   einer Playlist.
 - Hell oder dunkel richtet sich nach dem System, ab Android 12 auch die Farben.
@@ -75,6 +77,8 @@ Die Textdatei enthält beide Schlüsseldateien. Fehlt sie, entsteht sie so neu:
 ## Bekannte Grenzen
 
 - Nicht Heruntergeladenes braucht beim Hören Internet und kostet unterwegs Datenvolumen.
+- Ohne WLAN-Pflicht bricht ein Download nach einem längeren Funkloch mit „Laden fehlgeschlagen“ ab. Dann erneut
+  „Herunterladen“ wählen.
 - Startet das Handy neu, laden angefangene Downloads erst weiter, wenn die App geöffnet wird.
 - Je Podcast und Playlist merkt sich die App nur eine Stelle, die der zuletzt gehörten Folge.
 - Meldet neue Versionen nicht selbst, das übernimmt F-Droid.

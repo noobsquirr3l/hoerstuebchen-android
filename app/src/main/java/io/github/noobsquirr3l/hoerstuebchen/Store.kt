@@ -70,6 +70,11 @@ class Store(context: Context) {
         get() = saved.getString("last_show", null)?.let { Show.fromJson(JSONObject(it)) }
         set(show) = saved.edit().putString("last_show", show?.toJson()?.toString()).apply()
 
+    /** Die Nutzerin hat erlaubt, die offenen Downloads auch ohne kostenloses WLAN zu laden. */
+    var anyNetwork: Boolean
+        get() = saved.getBoolean("any_network", false)
+        set(allowed) = saved.edit().putBoolean("any_network", allowed).apply()
+
     fun position(showId: String): Position? = saved.getString("position_$showId", null)?.let {
         val json = JSONObject(it)
         Position(json.getString("episode"), json.getString("title"), json.getLong("milliseconds"),
